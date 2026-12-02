@@ -53,8 +53,9 @@ struct ExerciseDraftView: View {
         .topBar {
             Text(exercise.name)
                 .font(.title2.bold())
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
         }
