@@ -36,11 +36,7 @@ struct MainTabView: View {
         .sideBarAdaptableIfAvailable()
         .homeStateDestination()
         .onBoarding(isPresented: $isFirstTime)
-        .alert("Workout not saved", isPresented: $mainViewState.workoutSaveFailed) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Your session is saved in Carac, but the workout could not be recorded in Apple Fitness.")
-        }
+        .workoutSaveFailedAlert()
     }
 }
 

@@ -28,8 +28,11 @@ struct HomeStateDestinationModifier: ViewModifier {
             .fullScreenCover(item: $mainViewState.selectedExercise) { exercise in
                 ModifyAnExercise(exercise: exercise)
             }
-            .fullScreenCover(item: $mainViewState.currentSession) { session in
+            .fullScreenCover(item: $mainViewState.currentSession, onDismiss: mainViewState.presentPendingSessionResult) { session in
                 SessionView(session: session)
+            }
+            .sheet(item: $mainViewState.sessionResult) { result in
+                SessionResultSheetView(result: result)
             }
     }
 }

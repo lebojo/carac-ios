@@ -61,25 +61,22 @@ struct StatisticsTrainingView: View {
         return (best.totalWeightPulled, best.date)
     }
 
-    var averageTrend: String? {
+    var averageTrend: Double? {
         let sorted = sessions.sorted { $0.date < $1.date }
         guard sorted.count > 1 else { return nil }
 
-        var changes = zip(sorted, sorted.dropFirst()).compactMap { prev, curr -> Double? in
-            guard prev.totalWeightPulled > 0 else { return nil }
-
-            return (curr.totalWeightPulled - prev.totalWeightPulled) / prev.totalWeightPulled
+        var changes = zip(sorted, sorted.dropFirst()).compactMap { previous, current in
+            current.totalWeightPulled.trend(from: previous.totalWeightPulled)
         }
 
         guard !changes.isEmpty else { return nil }
 
-        if let startedCurrentSession, let last = sorted.last, last.totalWeightPulled > 0 {
-            changes.append((startedCurrentSession.totalWeightPulled - last.totalWeightPulled) / last.totalWeightPulled)
+        if let startedCurrentSession, let last = sorted.last,
+           let currentChange = startedCurrentSession.totalWeightPulled.trend(from: last.totalWeightPulled) {
+            changes.append(currentChange)
         }
 
-        let average = changes.reduce(0, +) / Double(changes.count)
-
-        return average.formatted(.percent.sign(strategy: .always()).precision(.fractionLength(1)))
+        return changes.reduce(0, +) / Double(changes.count)
     }
 
     var body: some View {
@@ -99,7 +96,7 @@ struct StatisticsTrainingView: View {
                 }
                 Text("Average: **\(averageWeightPulled.maxDigits()) kg**")
                 if let averageTrend {
-                    Text("Average trend: \(coloredAverageTrend(averageTrend))")
+                    Text("Average trend: \(Text(averageTrend.trendFormatted).trendStyle(averageTrend))")
                 }
             }
 
@@ -131,17 +128,6 @@ struct StatisticsTrainingView: View {
         }
         .caracListStyle()
         .navigationTitle("\(trainingTitle)")
-    }
-
-    private func coloredAverageTrend(_ trend: String) -> Text {
-        switch trend.first {
-            case "+":
-                return Text(trend).foregroundStyle(.green).bold()
-            case "-":
-                return Text(trend).foregroundStyle(.red).bold()
-            default:
-                return Text(trend).bold()
-        }
     }
 }
 

@@ -5,6 +5,7 @@
 //  Created by Jordan Chap on 03.11.2025.
 //
 
+import SwiftData
 import SwiftUI
 
 extension View {
@@ -50,7 +51,27 @@ struct EndSessionAlertViewModifier: ViewModifier {
     }
 
     @MainActor
+    private func previousTotalWeightPulled() -> Double? {
+        let title = sessionDraft.training.title
+        let date = sessionDraft.date
+        let descriptor = FetchDescriptor<Session>(
+            predicate: #Predicate { $0.date < date && $0.training?.title == title },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        let sessions = (try? modelContext.fetch(descriptor)) ?? []
+
+        return sessions.lazy
+            .map(\.totalWeightPulled)
+            .first { $0 > 0 }
+    }
+
+    @MainActor
     private func saveSession(sessionModel: Session?) {
+        let result = SessionResult(
+            totalWeightPulled: sessionDraft.totalWeightPulled,
+            previousTotalWeightPulled: previousTotalWeightPulled()
+        )
+
         if let sessionModel {
             sessionModel.update(with: sessionDraft)
         } else {
@@ -60,7 +81,7 @@ struct EndSessionAlertViewModifier: ViewModifier {
 
         do {
             try modelContext.save()
-            mainViewState.saveSession()
+            mainViewState.saveSession(result: result)
         } catch {
             print("Failed to save session")
         }

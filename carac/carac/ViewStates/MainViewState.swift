@@ -24,7 +24,6 @@ class MainViewState: ObservableObject {
         didSet {
             guard currentSession?.id != oldValue?.id else { return }
 
-            // A session left without `saveSession()` cancels its workout.
             if let currentSession, currentSession.persistedSession == nil {
                 workoutManager.start()
             } else {
@@ -33,15 +32,24 @@ class MainViewState: ObservableObject {
         }
     }
 
+    @Published var sessionResult: SessionResult?
+    private var pendingSessionResult: SessionResult?
+
     @Published var workoutSaveFailed = false
 
     private let workoutManager = WorkoutManager()
 
-    func saveSession() {
+    func saveSession(result: SessionResult) {
         workoutManager.finish { [weak self] in
             self?.workoutSaveFailed = true
         }
+        pendingSessionResult = result
         backHome()
+    }
+
+    func presentPendingSessionResult() {
+        sessionResult = pendingSessionResult
+        pendingSessionResult = nil
     }
 
     func backHome() {
